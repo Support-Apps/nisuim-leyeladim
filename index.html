@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מעבדת המדענים הצעירים - ניסויי מדע לילדים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 50%, #fff3e0 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .bsd {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            font-size: 1.1rem;
+            color: #7c4dff;
+            font-weight: 600;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px 30px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(120,200,255,0.3));
+            border-radius: 50%;
+            animation: rise 8s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0.7; }
+            100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+        }
+
+        /* Categories */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .category-card.chemistry::before { background: linear-gradient(90deg, #ff6b6b, #feca57); }
+        .category-card.biology::before { background: linear-gradient(90deg, #26de81, #20bf6b); }
+        .category-card.physics::before { background: linear-gradient(90deg, #48dbfb, #0abde3); }
+        .category-card.kitchen::before { background: linear-gradient(90deg, #ff9ff3, #f368e0); }
+
+        .category-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        .category-card.chemistry:hover { border-color: #ff6b6b; }
+        .category-card.biology:hover { border-color: #26de81; }
+        .category-card.physics:hover { border-color: #48dbfb; }
+        .category-card.kitchen:hover { border-color: #ff9ff3; }
+
+        .category-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .category-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .category-card.chemistry .category-title { color: #ff6b6b; }
+        .category-card.biology .category-title { color: #26de81; }
+        .category-card.physics .category-title { color: #0abde3; }
+        .category-card.kitchen .category-title { color: #f368e0; }
+
+        .category-desc {
+            font-size: 1rem;
+            color: #888;
+        }
+
+        .experiment-count {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 5px 15px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Experiments List */
+        .experiments-view {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .experiments-view.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            background: white;
+            color: #666;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #7c4dff;
+            color: white;
+            border-color: #7c4dff;
+        }
+
+        .category-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .category-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .experiments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .experiment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-right: 5px solid;
+        }
+
+        .experiment-card:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .experiment-card .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .experiment-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .experiment-card p {
+            font-size: 0.95rem;
+            color: #777;
+            line-height: 1.5;
+        }
+
+        .difficulty {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 12px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        .difficulty.easy { background: #e8f5e9; color: #2e7d32; }
+        .difficulty.medium { background: #fff3e0; color: #ef6c00; }
+        .difficulty.hard { background: #fce4ec; color: #c2185b; }
+
+        /* Experiment Detail */
+        .experiment-detail {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .experiment-detail.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #eee;
+        }
+
+        .detail-header .emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .detail-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            color: #7c4dff;
+            margin-bottom: 15px;
+        }
+
+        .materials-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .material-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            font-size: 0.95rem;
+        }
+
+        .steps-list {
+            counter-reset: step;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border-radius: 15px;
+            border-right: 4px solid #7c4dff;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #7c4dff, #536dfe);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .step-content p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .science-explanation {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border-radius: 15px;
+            padding: 20px;
+            border-right: 4px solid #4caf50;
+        }
+
+        .science-explanation h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .science-explanation p {
+            color: #555;
+            line-height: 1.7;
+        }
+
+        .safety-note {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border-radius: 15px;
+            padding: 20px;
+            border-right: 4px solid #ff9800;
+            margin-top: 20px;
+        }
+
+        .safety-note h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fun-fact {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border-right: 4px solid #2196f3;
+        }
+
+        .fun-fact h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #7c4dff, #536dfe);
+            color: white;
+        }
+
+        .action-btn.secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Animation for completed experiment */
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .experiments-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-card {
+                padding: 20px;
+            }
+
+            .step-item {
+                flex-direction: column;
+            }
+        }
+
+        /* Experiment Animations */
+        .exp-animation {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .anim-container {
+            height: 150px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.5);
+            margin-bottom: 15px;
+        }
+
+        .anim-btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 600;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .anim-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(76,175,80,0.4);
+        }
+
+        /* Volcano Animation */
+        .volcano-anim .volcano-base {
+            font-size: 5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .lava-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .lava-drop {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: lava-fly 1.5s ease-out forwards;
+        }
+
+        @keyframes lava-fly {
+            0% { bottom: 50%; opacity: 1; transform: scale(1); }
+            100% { bottom: 100%; opacity: 0; transform: scale(0.5) translateX(var(--x, 0)); }
+        }
+
+        /* Popcorn Animation */
+        .popcorn-anim .kernel {
+            font-size: 3rem;
+            transition: all 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(-2px) rotate(-5deg); }
+            50% { transform: translateX(2px) rotate(5deg); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.8); }
+            100% { transform: scale(1.3); }
+        }
+
+        /* Slime Animation */
+        .slime-anim .slime {
+            font-size: 4rem;
+        }
+
+        @keyframes stretch {
+            0% { transform: scale(1, 1); }
+            25% { transform: scale(1.3, 0.7); }
+            50% { transform: scale(0.7, 1.4); }
+            75% { transform: scale(1.2, 0.8); }
+            100% { transform: scale(1, 1); }
+        }
+
+        /* Milk Animation */
+        .milk-anim {
+            background: #fff !important;
+        }
+
+        .color-drop {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            animation: spread 2s ease-out forwards;
+        }
+
+        @keyframes spread {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(3); opacity: 0.3; }
+        }
+
+        /* Static Animation */
+        .static-anim .balloon {
+            font-size: 4rem;
+            position: absolute;
+            top: 10px;
+        }
+
+        .papers {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+        }
+
+        .paper-bit {
+            position: absolute;
+            font-size: 1.2rem;
+            animation: jump-up 1s ease-out forwards;
+        }
+
+        @keyframes jump-up {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-80px); }
+        }
+
+        /* Float Egg Animation */
+        .float-anim {
+            background: linear-gradient(180deg, transparent 0%, #add8e6 100%) !important;
+        }
+
+        .float-anim .glass {
+            font-size: 5rem;
+            opacity: 0.3;
+        }
+
+        .float-egg {
+            position: absolute;
+            font-size: 2rem;
+            bottom: 10px;
+            transition: bottom 2s ease-out;
+        }
+
+        @keyframes float-up {
+            0% { bottom: 10px; }
+            100% { bottom: 70px; }
+        }
+
+        /* Dancing Raisins Animation */
+        .raisin-anim {
+            background: linear-gradient(180deg, #fff 0%, #e3f2fd 100%) !important;
+        }
+
+        .raisin {
+            font-size: 2rem;
+            position: absolute;
+            bottom: 20px;
+        }
+
+        .r1 { left: 25%; }
+        .r2 { left: 50%; }
+        .r3 { left: 75%; }
+
+        @keyframes dance {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-60px); }
+        }
+        
+        /* Celebration Animations */
+        @keyframes confettiFall {
+            0% { 
+                transform: translateY(0) rotate(0deg); 
+                opacity: 1;
+            }
+            100% { 
+                transform: translateY(100vh) rotate(720deg); 
+                opacity: 0.7;
+            }
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(3deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        /* Improved Complete Button */
+        .complete-btn {
+            display: block;
+            width: 100%;
+            max-width: 350px;
+            margin: 30px auto 10px;
+            padding: 18px 35px;
+            font-size: 1.3rem;
+            font-family: 'Heebo', sans-serif;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .complete-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .complete-btn:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        
+        .complete-btn:hover::before {
+            left: 100%;
+        }
+        
+        .complete-btn:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="bubbles" id="bubbles"></div>
+    
+    <div class="bsd">בס״ד</div>
+
+    <div class="container">
+        <header>
+            <h1>🔬 מעבדת המדענים הצעירים</h1>
+            <p class="subtitle">ניסויי מדע מדליקים שאפשר לעשות בבית!</p>
+        </header>
+
+        <!-- Categories View -->
+        <div class="categories" id="categoriesView">
+            <div class="category-card chemistry" onclick="showCategory('chemistry')">
+                <span class="category-icon">🧪</span>
+                <h3 class="category-title">כימיה</h3>
+                <p class="category-desc">תגובות צבעוניות, בועות וקסם כימי</p>
+                <span class="experiment-count">8 ניסויים</span>
+            </div>
+
+            <div class="category-card biology" onclick="showCategory('biology')">
+                <span class="category-icon">🌱</span>
+                <h3 class="category-title">ביולוגיה</h3>
+                <p class="category-desc">צמחים, תאים וגוף האדם</p>
+                <span class="experiment-count">8 ניסויים</span>
+            </div>
+
+            <div class="category-card physics" onclick="showCategory('physics')">
+                <span class="category-icon">⚡</span>
+                <h3 class="category-title">פיזיקה</h3>
+                <p class="category-desc">כוחות, אנרגיה ותנועה</p>
+                <span class="experiment-count">8 ניסויים</span>
+            </div>
+
+            <div class="category-card kitchen" onclick="showCategory('kitchen')">
+                <span class="category-icon">👨‍🍳</span>
+                <h3 class="category-title">מדע במטבח</h3>
+                <p class="category-desc">ניסויים טעימים עם אוכל</p>
+                <span class="experiment-count">7 ניסויים</span>
+            </div>
+        </div>
+
+        <!-- Experiments List View -->
+        <div class="experiments-view" id="experimentsView">
+            <button class="back-btn" onclick="backToCategories()">→ חזרה לקטגוריות</button>
+            <div class="category-header" id="categoryHeader">
+                <h2></h2>
+            </div>
+            <div class="experiments-grid" id="experimentsGrid"></div>
+        </div>
+
+        <!-- Experiment Detail View -->
+        <div class="experiment-detail" id="experimentDetail">
+            <button class="back-btn" onclick="backToExperiments()">→ חזרה לניסויים</button>
+            <div class="detail-card" id="detailCard"></div>
+        </div>
+    </div>
+
+
+    <script>
+        function resetApp() {
+            alert("מאפס את האפליקציה");
+            currentCategory = null;
+            currentExperiment = null;
+            document.getElementById("categoriesView").style.display = "grid";
+            document.getElementById("experimentsView").classList.remove("active");
+            document.getElementById("experimentDetail").classList.remove("active");
+        }
+
+        var currentCategory = null;
+        var currentExperiment = null;
+
+        var experiments = {
+            chemistry: [
+                {
+                    id: "volcano",
+                    emoji: "🌋",
+                    title: "הר געש מתפרץ",
+                    description: "צרו הר געש ביתי עם לבה אמיתית!",
+                    difficulty: "easy",
+                    materials: ["🥤 חומץ", "🧂 סודה לשתייה", "🎨 צבע מאכל אדום", "🥣 קערה", "🏺 בקבוק פלסטיק"],
+                    steps: [
+                        { title: "הכנת ההר", text: "הניחו את הבקבוק במרכז הקערה וצרו סביבו הר מחימר או בצק" },
+                        { title: "הוספת החומרים", text: "שפכו 3 כפות סודה לשתייה לתוך הבקבוק" },
+                        { title: "צביעת הלבה", text: "הוסיפו כמה טיפות צבע מאכל אדום" },
+                        { title: "ההתפרצות!", text: "שפכו חצי כוס חומץ ותיהנו מההתפרצות!" }
+                    ],
+                    science: "כשחומץ פוגש סודה לשתייה, נוצרת תגובה כימית שמשחררת גז פחמן דו-חמצני. הגז יוצר בועות שגורמות ללבה לזרום החוצה!",
+                    safety: "הניסוי בטוח לחלוטין, אבל עדיף לעשות אותו מעל כיור או בחוץ.",
+                    funFact: "הרי געש אמיתיים מתפרצים בגלל לחץ של מגמה חמה מתחת לפני האדמה!"
+                },
+                {
+                    id: "slime",
+                    emoji: "🟢",
+                    title: "סליים צבעוני",
+                    description: "הכינו סליים מושלם בבית!",
+                    difficulty: "easy",
+                    materials: ["🧴 דבק לבן", "🧪 תמיסת עדשות מגע", "🧂 סודה לשתייה", "🎨 צבע מאכל"],
+                    steps: [
+                        { title: "בסיס הסליים", text: "שפכו חצי כוס דבק לקערה" },
+                        { title: "צביעה", text: "הוסיפו צבע מאכל לפי בחירתכם" },
+                        { title: "הפעלה", text: "הוסיפו חצי כפית סודה לשתייה וערבבו" },
+                        { title: "קסם!", text: "הוסיפו כף תמיסת עדשות מגע וערבבו עד שהסליים נפרד מהקערה" }
+                    ],
+                    science: "הדבק מכיל פולימרים - שרשראות ארוכות של מולקולות. תמיסת העדשות מחברת בין השרשראות ויוצרת את המרקם המיוחד!",
+                    safety: "אל תאכלו את הסליים ורחצו ידיים אחרי המשחק.",
+                    funFact: "סליים הומצא בטעות ב-1943 על ידי מדען שניסה ליצור תחליף לגומי!"
+                },
+                {
+                    id: "rainbow-milk",
+                    emoji: "🌈",
+                    title: "חלב קשת",
+                    description: "צרו מופע צבעים מדהים בחלב!",
+                    difficulty: "easy",
+                    materials: ["🥛 חלב מלא", "🎨 צבעי מאכל", "🧴 סבון כלים", "🥢 קיסם", "🥣 צלחת שטוחה"],
+                    steps: [
+                        { title: "הכנה", text: "שפכו חלב לצלחת שטוחה בשכבה דקה" },
+                        { title: "צבעים", text: "טפטפו טיפות של צבעי מאכל שונים במרכז החלב" },
+                        { title: "הקסם", text: "טבלו קיסם בסבון כלים וגעו בו במרכז הצבעים" },
+                        { title: "תיהנו!", text: "צפו בצבעים רוקדים ויוצרים דפוסים מדהימים!" }
+                    ],
+                    science: "חלב מכיל שומן. הסבון בורח מהמים ורודף אחרי השומן, וכך גורם לתנועה שסוחפת את הצבעים!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "אותו עיקרון גורם לסבון לנקות שומן מהכלים שלנו!"
+                },
+                {
+                    id: "crystal",
+                    emoji: "💎",
+                    title: "גידול גבישים",
+                    description: "גדלו גבישים מנצנצים בבית!",
+                    difficulty: "medium",
+                    materials: ["💧 מים חמים", "🧂 מלח או סוכר", "🫙 צנצנת", "🧵 חוט", "✏️ עיפרון"],
+                    steps: [
+                        { title: "תמיסה רוויה", text: "הרתיחו מים והוסיפו מלח או סוכר עד שלא נמס יותר" },
+                        { title: "הכנת הבסיס", text: "קשרו חוט לעיפרון והניחו על פי הצנצנת" },
+                        { title: "שפיכה", text: "שפכו את התמיסה החמה לצנצנת כשהחוט משתלשל פנימה" },
+                        { title: "סבלנות", text: "חכו כמה ימים וצפו בגבישים גדלים!" }
+                    ],
+                    science: "כשהמים מתקררים ומתאדים, המולקולות מתחילות להיערם בצורה מסודרת - וכך נוצר גביש!",
+                    safety: "היזהרו ממים חמים!",
+                    funFact: "יהלומים הם גבישים של פחמן שנוצרו תחת לחץ עצום באדמה!"
+                },
+                {
+                    id: "invisible-ink",
+                    emoji: "🔍",
+                    title: "דיו נעלם",
+                    description: "כתבו הודעות סודיות שרק אתם יכולים לקרוא!",
+                    difficulty: "easy",
+                    materials: ["🍋 מיץ לימון", "🖌️ מכחול או קיסם", "📄 נייר לבן", "💡 מנורה חמה"],
+                    steps: [
+                        { title: "הכנה", text: "סחטו מיץ לימון לכוס קטנה" },
+                        { title: "כתיבה", text: "טבלו מכחול במיץ וכתבו הודעה על הנייר" },
+                        { title: "ייבוש", text: "חכו שהנייר יתייבש - הכתב ייעלם!" },
+                        { title: "חשיפה", text: "קרבו את הנייר למנורה חמה - הכתב יופיע!" }
+                    ],
+                    science: "מיץ הלימון מכיל חומצה שנחלשת כשמתייבשת. חום גורם לה להשחים ולחשוף את הכתב!",
+                    safety: "היזהרו מהמנורה החמה!",
+                    funFact: "מרגלים אמיתיים השתמשו בדיו נעלם כדי לשלוח הודעות סודיות!"
+                },
+                {
+                    id: "elephant-toothpaste",
+                    emoji: "🐘",
+                    title: "משחת שיניים לפילים",
+                    description: "צרו קצף ענק שמתפרץ מבקבוק!",
+                    difficulty: "medium",
+                    materials: ["🧴 מי חמצן", "🍞 שמרים", "🧴 סבון כלים", "🎨 צבע מאכל", "🍾 בקבוק"],
+                    steps: [
+                        { title: "הכנה", text: "שפכו חצי כוס מי חמצן לבקבוק עם צבע וסבון" },
+                        { title: "שמרים", text: "בכוס נפרדת ערבבו כף שמרים עם 3 כפות מים חמימים" },
+                        { title: "שפיכה", text: "שפכו את תמיסת השמרים לבקבוק" },
+                        { title: "צפייה", text: "צפו בקצף מתפרץ כמו משחת שיניים ענקית!" }
+                    ],
+                    science: "השמרים מפרקים את מי החמצן ומשחררים חמצן. הסבון לוכד את הגז ויוצר קצף ענק!",
+                    safety: "אל תיגעו בקצף ורחצו ידיים אחרי!",
+                    funFact: "הניסוי נקרא כך כי הקצף נראה כמו משחת שיניים בגודל מתאים לפיל!"
+                },
+                {
+                    id: "lava-lamp",
+                    emoji: "🫧",
+                    title: "מנורת לבה ביתית",
+                    description: "צרו מנורת לבה צבעונית משלכם!",
+                    difficulty: "easy",
+                    materials: ["🍾 בקבוק שקוף", "💧 מים", "🛢️ שמן צמחי", "🎨 צבע מאכל", "💊 טבליות תוססות"],
+                    steps: [
+                        { title: "בסיס", text: "מלאו רבע בקבוק במים וצבע מאכל" },
+                        { title: "שמן", text: "הוסיפו שמן עד שהבקבוק כמעט מלא" },
+                        { title: "קסם", text: "הכניסו חצי טבליה תוססת" },
+                        { title: "צפייה", text: "צפו בבועות הצבעוניות עולות ויורדות!" }
+                    ],
+                    science: "שמן ומים לא מתערבבים. הטבליה משחררת גז שיוצר בועות מים שעולות דרך השמן!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "מנורות לבה אמיתיות הומצאו ב-1963!"
+                },
+                {
+                    id: "color-change",
+                    emoji: "🔮",
+                    title: "נוזל משנה צבע",
+                    description: "הפכו נוזל סגול לאדום או ירוק!",
+                    difficulty: "medium",
+                    materials: ["🥬 כרוב סגול", "💧 מים חמים", "🍋 מיץ לימון", "🧴 סבון", "🥤 כוסות"],
+                    steps: [
+                        { title: "הכנה", text: "השרו עלי כרוב סגול במים חמים 15 דקות" },
+                        { title: "סינון", text: "סננו את המים הסגולים לכוסות" },
+                        { title: "חומצה", text: "הוסיפו לימון לכוס אחת - הצבע ישתנה לורוד!" },
+                        { title: "בסיס", text: "הוסיפו סבון לכוס אחרת - הצבע ישתנה לירוק!" }
+                    ],
+                    science: "מיץ כרוב סגול הוא אינדיקטור טבעי שמשנה צבע לפי רמת החומציות!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "מדענים משתמשים באינדיקטורים כדי לבדוק אם חומר הוא חומצה או בסיס!"
+                }
+            ],
+            biology: [
+                {
+                    id: "bean-growth",
+                    emoji: "🌱",
+                    title: "שעועית בצנצנת",
+                    description: "צפו בשורש ובעלים צומחים בזמן אמת!",
+                    difficulty: "easy",
+                    materials: ["🫘 שעועית יבשה", "🫙 צנצנת שקופה", "🧻 נייר סופג", "💧 מים"],
+                    steps: [
+                        { title: "הכנה", text: "השרו את השעועית במים למשך לילה" },
+                        { title: "סידור", text: "רפדו את הצנצנת בנייר סופג רטוב" },
+                        { title: "שתילה", text: "הניחו את השעועית בין הנייר לזכוכית" },
+                        { title: "מעקב", text: "שמרו על לחות וצפו בנבטים יום אחרי יום!" }
+                    ],
+                    science: "השעועית מכילה את כל מה שהצמח צריך כדי להתחיל לגדול: עובר, מזון מאוחסן ומעטפת מגנה!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "שורשים תמיד גדלים כלפי מטה בגלל כוח הכבידה!"
+                },
+                {
+                    id: "celery-dye",
+                    emoji: "🥬",
+                    title: "סלרי צבעוני",
+                    description: "גלו איך צמחים שותים מים!",
+                    difficulty: "easy",
+                    materials: ["🥬 גבעולי סלרי עם עלים", "🥤 כוסות", "🎨 צבעי מאכל", "💧 מים"],
+                    steps: [
+                        { title: "הכנה", text: "מלאו כוסות במים והוסיפו צבע מאכל שונה לכל כוס" },
+                        { title: "חיתוך", text: "חתכו את תחתית הסלרי בזווית" },
+                        { title: "הנחה", text: "הניחו גבעול בכל כוס" },
+                        { title: "צפייה", text: "אחרי כמה שעות, העלים ישנו צבע!" }
+                    ],
+                    science: "צמחים שותים מים דרך צינורות זעירים. המים עולים כלפי מעלה והצבע עולה איתם!",
+                    safety: "אל תאכלו את הסלרי הצבעוני.",
+                    funFact: "עצים גבוהים יכולים להעלות מים עד 100 מטר גובה בדרך הזו!"
+                },
+                {
+                    id: "dna",
+                    emoji: "🧬",
+                    title: "חילוץ DNA מבננה",
+                    description: "ראו DNA אמיתי בעיניים שלכם!",
+                    difficulty: "medium",
+                    materials: ["🍌 בננה", "🧂 מלח", "🧴 סבון כלים", "🧊 אלכוהול קר מאוד", "☕ פילטר קפה"],
+                    steps: [
+                        { title: "ריסוק", text: "מעכו בננה בשקית עם כף מלח וכף סבון" },
+                        { title: "סינון", text: "סננו את התערובת דרך פילטר קפה" },
+                        { title: "החלק הקסום", text: "שפכו אלכוהול קר בזהירות על הנוזל" },
+                        { title: "תצפית", text: "חוטים לבנים יצופו - זה ה-DNA!" }
+                    ],
+                    science: "הסבון מפרק את קרומי התאים, המלח גורם ל-DNA להיצמד יחד, והאלכוהול גורם לו לצוף!",
+                    safety: "אל תשתו את התערובת או האלכוהול!",
+                    funFact: "אם תמתחו את כל ה-DNA בתא אחד שלכם, הוא יהיה באורך 2 מטר!"
+                },
+                {
+                    id: "lung-model",
+                    emoji: "🫁",
+                    title: "מודל ריאות",
+                    description: "בנו מודל שמראה איך אנחנו נושמים!",
+                    difficulty: "medium",
+                    materials: ["🍾 בקבוק פלסטיק חתוך", "🎈 בלונים", "🥤 קש שתייה", "📦 פלסטלינה"],
+                    steps: [
+                        { title: "ריאות", text: "קשרו בלון קטן לקצה הקש" },
+                        { title: "קנה נשימה", text: "הכניסו את הקש דרך פתח הבקבוק ואטמו בפלסטלינה" },
+                        { title: "סרעפת", text: "מתחו בלון חתוך על תחתית הבקבוק" },
+                        { title: "נשימה", text: "משכו את הבלון התחתון - הבלון הפנימי יתנפח!" }
+                    ],
+                    science: "כשמושכים את הסרעפת יורד הלחץ בחזה והאוויר נכנס לריאות - בדיוק כמו בגוף שלנו!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "אנחנו נושמים כ-20,000 פעמים ביום!"
+                },
+                {
+                    id: "fingerprint",
+                    emoji: "🔎",
+                    title: "גילוי טביעות אצבע",
+                    description: "הפכו לבלשים וגלו טביעות סודיות!",
+                    difficulty: "easy",
+                    materials: ["✏️ עיפרון", "📄 נייר", "🥤 כוס שקופה", "📋 סרט דביק"],
+                    steps: [
+                        { title: "טביעה", text: "געו בכוס שקופה נקייה" },
+                        { title: "אבקה", text: "גרדו גרפיט מעיפרון לאבקה דקה" },
+                        { title: "פיזור", text: "פזרו אבקה על הטביעה ונשפו עודף" },
+                        { title: "העתקה", text: "הדביקו סרט על הטביעה והעבירו לנייר לבן!" }
+                    ],
+                    science: "האצבעות שלנו משאירות שומן על כל מה שאנחנו נוגעים. האבקה נדבקת לשומן וחושפת את הטביעה!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "לכל אדם בעולם יש טביעות אצבע ייחודיות - אפילו לתאומים זהים!"
+                },
+                {
+                    id: "mold-garden",
+                    emoji: "🍄",
+                    title: "גן עובש",
+                    description: "צפו בעובש גדל על לחם!",
+                    difficulty: "easy",
+                    materials: ["🍞 פרוסת לחם", "🛍️ שקית ניילון", "💧 מים", "📋 מחברת"],
+                    steps: [
+                        { title: "הכנה", text: "הרטיבו קלות את פרוסת הלחם" },
+                        { title: "אחסון", text: "שימו בשקית סגורה במקום חשוך" },
+                        { title: "מעקב", text: "בדקו כל יום וצלמו את השינויים" },
+                        { title: "תצפית", text: "אחרי כמה ימים יופיע עובש צבעוני!" }
+                    ],
+                    science: "עובש הוא פטרייה זעירה שגדלה במקומות לחים. הנקודות הצבעוניות הן נבגים שמתפשטים באוויר!",
+                    safety: "אל תפתחו את השקית ואל תיגעו בעובש!",
+                    funFact: "פניצילין, התרופה שהצילה מיליוני חיים, הומצא מעובש!"
+                },
+                {
+                    id: "yeast-alive",
+                    emoji: "🫧",
+                    title: "שמרים חיים",
+                    description: "גלו שהשמרים הם יצורים חיים!",
+                    difficulty: "easy",
+                    materials: ["🍞 שמרים יבשים", "🍬 סוכר", "💧 מים חמימים", "🍾 בקבוק", "🎈 בלון"],
+                    steps: [
+                        { title: "תערובת", text: "ערבבו כף שמרים, כף סוכר וחצי כוס מים חמימים" },
+                        { title: "שפיכה", text: "שפכו לבקבוק" },
+                        { title: "בלון", text: "מתחו בלון על פתח הבקבוק" },
+                        { title: "צפייה", text: "חכו 15 דקות - הבלון יתנפח!" }
+                    ],
+                    science: "שמרים הם יצורים חד-תאיים שאוכלים סוכר ומשחררים גז פחמן דו-חמצני!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "שמרים גורמים לבצק לתפוח ולבירה להיות מוגזת!"
+                },
+                {
+                    id: "taste-test",
+                    emoji: "👅",
+                    title: "מבחן חושים",
+                    description: "גלו איך החושים שלנו עובדים יחד!",
+                    difficulty: "easy",
+                    materials: ["🍎 פירות שונים", "👃 סרט לעיניים", "🤧 אטמי אוזניים"],
+                    steps: [
+                        { title: "הכנה", text: "חתכו פירות שונים לחתיכות קטנות" },
+                        { title: "ניסוי", text: "כסו עיניים וסתמו אף" },
+                        { title: "טעימה", text: "נסו לזהות פירות רק לפי הטעם" },
+                        { title: "השוואה", text: "פתחו את האף - מה קל יותר לזהות?" }
+                    ],
+                    science: "רוב מה שאנחנו חושבים שאנחנו טועמים הוא בעצם ריח! האף והלשון עובדים יחד!",
+                    safety: "השתמשו רק בפירות שאתם לא אלרגיים אליהם!",
+                    funFact: "יש לנו רק 5 טעמים בסיסיים אבל אלפי ריחות שונים!"
+                }
+            ],
+            physics: [
+                {
+                    id: "static",
+                    emoji: "⚡",
+                    title: "חשמל סטטי",
+                    description: "הפכו לקוסמים עם כוח החשמל!",
+                    difficulty: "easy",
+                    materials: ["🎈 בלון", "👕 סוודר צמר", "📄 פיסות נייר קטנות", "💧 זרם מים דק"],
+                    steps: [
+                        { title: "טעינה", text: "נפחו בלון ושפשפו אותו על סוודר צמר" },
+                        { title: "קסם נייר", text: "קרבו את הבלון לפיסות נייר - הן יקפצו!" },
+                        { title: "כיפוף מים", text: "פתחו ברז עם זרם דק וקרבו את הבלון" },
+                        { title: "תצפית", text: "המים יתעקמו לכיוון הבלון!" }
+                    ],
+                    science: "השפשוף מעביר אלקטרונים מהסוודר לבלון. הבלון נהיה שלילי ומושך דברים - כמו מגנט!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "ברקים הם חשמל סטטי ענק בין עננים לאדמה!"
+                },
+                {
+                    id: "gravity",
+                    emoji: "🪂",
+                    title: "מרוץ נפילה",
+                    description: "מי נופל מהר יותר - נוצה או אבן?",
+                    difficulty: "easy",
+                    materials: ["🪶 נוצה", "🪨 אבן קטנה", "📄 דף נייר", "📚 ספר"],
+                    steps: [
+                        { title: "ניחוש", text: "מה תחשבו - מה ייפול מהר יותר?" },
+                        { title: "ניסוי 1", text: "שחררו נוצה ואבן מאותו גובה - מי ניצח?" },
+                        { title: "ניסוי 2", text: "שחררו דף נייר שטוח וספר - מי ניצח?" },
+                        { title: "ניסוי 3", text: "הניחו את הדף על הספר ושחררו - מה קרה?" }
+                    ],
+                    science: "כוח הכבידה מושך את כל העצמים באותו כוח! ההבדל הוא התנגדות האוויר.",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "על הירח אין אוויר, ושם באמת נוצה ופטיש נופלים באותה מהירות!"
+                },
+                {
+                    id: "magnet",
+                    emoji: "🧲",
+                    title: "מגנטים ושדות",
+                    description: "גלו את הכוח הבלתי נראה של מגנטים!",
+                    difficulty: "easy",
+                    materials: ["🧲 מגנטים", "📎 סיכות מתכת", "📄 נייר", "🧭 מצפן"],
+                    steps: [
+                        { title: "משיכה", text: "בדקו אילו חומרים המגנט מושך" },
+                        { title: "דחייה", text: "קרבו שני מגנטים - מה קורה כשמסובבים?" },
+                        { title: "שדה מגנטי", text: "פזרו שבבי ברזל על נייר מעל מגנט" },
+                        { title: "מצפן", text: "קרבו מגנט למצפן - מה קורה למחט?" }
+                    ],
+                    science: "מגנטים יוצרים שדה כוח בלתי נראה סביבם. הם מושכים מתכות מסוימות כמו ברזל!",
+                    safety: "הרחיקו מגנטים ממכשירים אלקטרוניים.",
+                    funFact: "כדור הארץ הוא מגנט ענק! לכן מצפנים תמיד מצביעים צפונה."
+                },
+                {
+                    id: "air-pressure",
+                    emoji: "🌬️",
+                    title: "כוח לחץ האוויר",
+                    description: "גלו את הכוח הסודי של האוויר!",
+                    difficulty: "easy",
+                    materials: ["🥤 כוס", "📄 קלף או נייר עבה", "💧 מים"],
+                    steps: [
+                        { title: "מילוי", text: "מלאו כוס במים עד הסוף" },
+                        { title: "כיסוי", text: "הניחו קלף על פתח הכוס" },
+                        { title: "הפיכה", text: "החזיקו את הקלף והפכו את הכוס" },
+                        { title: "שחרור", text: "שחררו את הקלף - הוא נשאר ומחזיק את המים!" }
+                    ],
+                    science: "לחץ האוויר דוחף את הקלף כלפי מעלה בכוח גדול מכוח המשיכה של המים!",
+                    safety: "עדיף לעשות מעל כיור!",
+                    funFact: "לחץ האוויר על הגוף שלנו שווה למשקל של פיל קטן!"
+                },
+                {
+                    id: "balance",
+                    emoji: "⚖️",
+                    title: "מרכז כובד",
+                    description: "גרמו לדברים לאזן בצורה בלתי אפשרית!",
+                    difficulty: "medium",
+                    materials: ["🍴 מזלג", "🥄 כף", "🥢 קיסם", "🥤 כוס"],
+                    steps: [
+                        { title: "הרכבה", text: "שלבו את שיני המזלג והכף יחד" },
+                        { title: "קיסם", text: "תקעו קיסם בין השיניים השלובות" },
+                        { title: "איזון", text: "נסו לאזן את קצה הקיסם על שפת הכוס" },
+                        { title: "קסם", text: "המזלג והכף יישארו באוויר!" }
+                    ],
+                    science: "מרכז הכובד של המערכת נמצא בדיוק מעל נקודת המשען - לכן היא מאוזנת!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "אקרובטים משתמשים באותו עיקרון כדי ללכת על חבל!"
+                },
+                {
+                    id: "bernoulli",
+                    emoji: "✈️",
+                    title: "איך מטוסים עפים",
+                    description: "גלו את סוד הטיסה!",
+                    difficulty: "easy",
+                    materials: ["📄 רצועת נייר", "💨 הפה שלכם"],
+                    steps: [
+                        { title: "הכנה", text: "חתכו רצועת נייר באורך 20 ס״מ" },
+                        { title: "אחיזה", text: "החזיקו קצה אחד מתחת לשפה התחתונה" },
+                        { title: "נשיפה", text: "נשפו חזק מעל הנייר" },
+                        { title: "תצפית", text: "הנייר יעלה למעלה!" }
+                    ],
+                    science: "אוויר שזורם מהר יוצר לחץ נמוך. הלחץ מתחת לנייר גבוה יותר ודוחף אותו למעלה - כמו כנף מטוס!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "עיקרון ברנולי הוא הסוד מאחורי טיסת מטוסים, ציפורים ואפילו כדורגל מסתובב!"
+                },
+                {
+                    id: "pendulum",
+                    emoji: "🎯",
+                    title: "מטוטלת מסונכרנת",
+                    description: "צרו ריקוד היפנוטי של מטוטלות!",
+                    difficulty: "medium",
+                    materials: ["🧵 חוטים", "🔩 אומים או משקולות", "🪵 מקל", "📏 סרגל"],
+                    steps: [
+                        { title: "בנייה", text: "קשרו 5 חוטים באורכים שונים למקל" },
+                        { title: "משקולות", text: "קשרו משקולת זהה לכל חוט" },
+                        { title: "תליה", text: "תלו את המקל בין שני כיסאות" },
+                        { title: "הפעלה", text: "דחפו את כל המטוטלות יחד וצפו בדפוסים!" }
+                    ],
+                    science: "מטוטלות באורכים שונים נעות במהירויות שונות, ויוצרות דפוסים משתנים מדהימים!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "גלילאו גילה את חוקי המטוטלת כשצפה בנברשת מתנדנדת בכנסייה!"
+                },
+                {
+                    id: "refraction",
+                    emoji: "🔍",
+                    title: "אור מתעתע",
+                    description: "גרמו לחץ להתהפך בלי לגעת בו!",
+                    difficulty: "easy",
+                    materials: ["🥤 כוס שקופה", "💧 מים", "📄 נייר עם חץ"],
+                    steps: [
+                        { title: "הכנה", text: "ציירו חץ גדול על נייר" },
+                        { title: "הצבה", text: "הניחו את הנייר מאחורי כוס ריקה" },
+                        { title: "מילוי", text: "מלאו את הכוס במים לאט" },
+                        { title: "קסם", text: "החץ יתהפך לכיוון ההפוך!" }
+                    ],
+                    science: "המים משנים את כיוון קרני האור - זה נקרא שבירת אור. התמונה מתהפכת!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "בגלל שבירת אור, דג בבריכה נראה במקום אחר ממה שהוא באמת!"
+                }
+            ],
+            kitchen: [
+                {
+                    id: "butter",
+                    emoji: "🧈",
+                    title: "הכנת חמאה",
+                    description: "הפכו שמנת לחמאה בכמה דקות!",
+                    difficulty: "easy",
+                    materials: ["🥛 שמנת מתוקה", "🫙 צנצנת עם מכסה", "🧂 מלח"],
+                    steps: [
+                        { title: "מילוי", text: "מלאו צנצנת עד חצי בשמנת קרה" },
+                        { title: "ניעור", text: "נערו בכל הכוח! אפשר לשים מוזיקה" },
+                        { title: "המתנה", text: "אחרי כ-10 דקות, השמנת תהפוך לגוש!" },
+                        { title: "סיום", text: "סננו את הנוזל, הוסיפו מלח - יש לכם חמאה!" }
+                    ],
+                    science: "שמנת מכילה כדוריות שומן קטנות. הניעור גורם להן להידבק יחד עד שנוצר גוש - חמאה!",
+                    safety: "ניסוי בטוח וטעים!",
+                    funFact: "פעם, לפני שהיו מכונות, ככה הכינו את כל החמאה בעולם!"
+                },
+                {
+                    id: "ice-cream",
+                    emoji: "🍦",
+                    title: "גלידה בשקית",
+                    description: "גלידה ביתית בלי מקפיא!",
+                    difficulty: "easy",
+                    materials: ["🥛 חלב", "🍬 סוכר", "🍦 וניל", "🧊 קרח", "🧂 מלח גס", "🛍️ שקיות ניילון"],
+                    steps: [
+                        { title: "תערובת", text: "בשקית קטנה: חצי כוס חלב, 1 כף סוכר, מעט וניל" },
+                        { title: "הכנת קרח", text: "בשקית גדולה: הרבה קרח ו-4 כפות מלח" },
+                        { title: "טלטול", text: "סגרו את השקית הקטנה ושימו בגדולה, נערו 10 דקות!" },
+                        { title: "תיהנו!", text: "יש לכם גלידה רכה!" }
+                    ],
+                    science: "מלח מוריד את נקודת הקיפאון של הקרח. הקרח נהיה קר יותר מ-0 מעלות וזה מקפיא את החלב!",
+                    safety: "השתמשו בכפפות כי השקית קרה מאוד!",
+                    funFact: "בחורף מפזרים מלח על כבישים כדי למנוע קרח - אותו עיקרון!"
+                },
+                {
+                    id: "egg-float",
+                    emoji: "🥚",
+                    title: "ביצה צפה",
+                    description: "גרמו לביצה לצוף באמצע כוס מים!",
+                    difficulty: "easy",
+                    materials: ["🥚 ביצה", "🥤 כוס גבוהה", "💧 מים", "🧂 הרבה מלח"],
+                    steps: [
+                        { title: "בדיקה", text: "שימו ביצה במים רגילים - היא תשקע" },
+                        { title: "מי מלח", text: "בכוס אחרת, המיסו 4 כפות מלח במים" },
+                        { title: "ניסוי", text: "שימו ביצה במי מלח - היא תצוף!" },
+                        { title: "קסם", text: "הוסיפו מים רגילים בזהירות - הביצה תצוף באמצע!" }
+                    ],
+                    science: "מי מלח צפופים יותר ממים רגילים. דברים צפים כשהם פחות צפופים מהנוזל סביבם!",
+                    safety: "ניסוי בטוח לחלוטין!",
+                    funFact: "ים המלח כל כך מלוח שאי אפשר לשקוע בו - אתם פשוט צפים!"
+                },
+                {
+                    id: "popcorn",
+                    emoji: "🍿",
+                    title: "מדע הפופקורן",
+                    description: "למה פופקורן מתפוצץ?",
+                    difficulty: "medium",
+                    materials: ["🌽 גרעיני פופקורן", "🍳 סיר עם מכסה", "🫒 מעט שמן", "🔥 כיריים"],
+                    steps: [
+                        { title: "חימום", text: "חממו מעט שמן בסיר" },
+                        { title: "הוספה", text: "הוסיפו גרעינים וסגרו מכסה" },
+                        { title: "צפייה", text: "צפו בפיצוצים!" },
+                        { title: "חקירה", text: "בדקו גרעין לפני ואחרי - מה ההבדל?" }
+                    ],
+                    science: "בתוך כל גרעין יש טיפת מים. כשמחממים, המים הופכים לקיטור והלחץ גורם לגרעין להתפוצץ!",
+                    safety: "חובה לעשות עם מבוגר! אל תפתחו את המכסה בזמן הפיצוצים.",
+                    funFact: "אנשים אכלו פופקורן לפני יותר מ-5000 שנה!"
+                },
+                {
+                    id: "dancing-raisins",
+                    emoji: "🍇",
+                    title: "צימוקים רוקדים",
+                    description: "גרמו לצימוקים לרקוד במשקה!",
+                    difficulty: "easy",
+                    materials: ["🍇 צימוקים", "🥤 מים מוגזים או לימונדה", "🥛 כוס שקופה"],
+                    steps: [
+                        { title: "מילוי", text: "מלאו כוס במשקה מוגז" },
+                        { title: "הוספה", text: "הכניסו כמה צימוקים" },
+                        { title: "צפייה", text: "חכו רגע וצפו!" },
+                        { title: "ריקוד", text: "הצימוקים יעלו וירדו כאילו הם רוקדים!" }
+                    ],
+                    science: "בועות הגז נדבקות לצימוקים ומרימות אותם למעלה. למעלה הבועות מתפוצצות והצימוקים יורדים!",
+                    safety: "ניסוי בטוח וטעים!",
+                    funFact: "אפשר לעשות את אותו ניסוי עם גרגרי תירס או אפילו ספגטי שבור!"
+                },
+                {
+                    id: "apple-browning",
+                    emoji: "🍎",
+                    title: "למה תפוח משחים",
+                    description: "גלו איך למנוע מפירות להשחים!",
+                    difficulty: "easy",
+                    materials: ["🍎 תפוח", "🍋 מיץ לימון", "💧 מים", "🍽️ צלחות"],
+                    steps: [
+                        { title: "חיתוך", text: "חתכו תפוח ל-4 פרוסות" },
+                        { title: "ניסוי", text: "השאירו אחת רגילה, טבלו אחת בלימון, אחת במים, אחת בחלב" },
+                        { title: "המתנה", text: "חכו 30 דקות" },
+                        { title: "השוואה", text: "איזו פרוסה הכי השחימה?" }
+                    ],
+                    science: "כשתפוח נחשף לאוויר, אנזימים גורמים לו להשחים. חומציות הלימון עוצרת את התהליך!",
+                    safety: "ניסוי בטוח וטעים!",
+                    funFact: "לכן מוסיפים לימון לגוואקמולי - כדי שהאבוקדו לא ישחים!"
+                },
+                {
+                    id: "rubber-egg",
+                    emoji: "🥚",
+                    title: "ביצה גומי",
+                    description: "הפכו ביצה לכדור קופצני!",
+                    difficulty: "easy",
+                    materials: ["🥚 ביצה", "🥤 חומץ", "🫙 צנצנת"],
+                    steps: [
+                        { title: "הכנה", text: "הניחו ביצה בצנצנת וכסו בחומץ" },
+                        { title: "המתנה", text: "חכו 24-48 שעות" },
+                        { title: "שטיפה", text: "הוציאו ושטפו בעדינות" },
+                        { title: "הפתעה", text: "הקליפה נעלמה! הביצה גמישה וקופצנית!" }
+                    ],
+                    science: "החומץ ממיס את סידן הפחמתי בקליפה. נשאר רק הקרום הגמיש שמחזיק את הביצה!",
+                    safety: "הביצה עדיין נא - אל תאכלו אותה!",
+                    funFact: "הביצה גם גדלה כי היא סופגת מים מהחומץ!"
+                }
+            ]
+        };
+
+        function createBubbles() {
+            var container = document.querySelector(".bubbles");
+            for (var i = 0; i < 20; i++) {
+                var bubble = document.createElement("div");
+                bubble.className = "bubble";
+                bubble.style.left = Math.random() * 100 + "%";
+                bubble.style.width = (Math.random() * 30 + 10) + "px";
+                bubble.style.height = bubble.style.width;
+                bubble.style.animationDelay = (Math.random() * 5) + "s";
+                bubble.style.animationDuration = (Math.random() * 10 + 10) + "s";
+                container.appendChild(bubble);
+            }
+        }
+
+        function showCategory(category) {
+            currentCategory = category;
+            document.getElementById("categoriesView").style.display = "none";
+            document.getElementById("experimentsView").classList.add("active");
+            
+            var grid = document.getElementById("experimentsGrid");
+            grid.innerHTML = "";
+            
+            experiments[category].forEach(function(exp) {
+                var card = document.createElement("div");
+                card.className = "experiment-card";
+                var diffText = exp.difficulty === "easy" ? "קל" : exp.difficulty === "medium" ? "בינוני" : "מאתגר";
+                card.innerHTML = "<div class='exp-emoji'>" + exp.emoji + "</div><h3 class='exp-title'>" + exp.title + "</h3><p class='exp-desc'>" + exp.description + "</p><span class='difficulty " + exp.difficulty + "'>" + diffText + "</span>";
+                card.onclick = function() { showExperiment(exp.id); };
+                grid.appendChild(card);
+            });
+        }
+
+        function showExperiment(expId) {
+            var exp = experiments[currentCategory].find(function(e) { return e.id === expId; });
+            if (!exp) return;
+            
+            currentExperiment = exp;
+            document.getElementById("experimentsView").classList.remove("active");
+            document.getElementById("experimentDetail").classList.add("active");
+            
+            var materialsHtml = "";
+            exp.materials.forEach(function(m) {
+                materialsHtml += "<div class='material-item'>" + m + "</div>";
+            });
+            
+            var stepsHtml = "";
+            exp.steps.forEach(function(step, i) {
+                stepsHtml += "<div class='step-card'><div class='step-number'>" + (i + 1) + "</div><div class='step-content'><h4>" + step.title + "</h4><p>" + step.text + "</p></div></div>";
+            });
+            
+            var diffText = exp.difficulty === "easy" ? "קל" : exp.difficulty === "medium" ? "בינוני" : "מאתגר";
+            var animationHtml = getExperimentAnimation(exp.id);
+            
+            document.getElementById("detailCard").innerHTML = 
+                "<div class='detail-header'><span class='detail-emoji'>" + exp.emoji + "</span><h2>" + exp.title + "</h2><span class='difficulty " + exp.difficulty + "'>" + diffText + "</span></div>" +
+                animationHtml +
+                "<div class='detail-section'><h3>🧪 חומרים</h3><div class='materials-grid'>" + materialsHtml + "</div></div>" +
+                "<div class='detail-section'><h3>📋 שלבים</h3><div class='steps-container'>" + stepsHtml + "</div></div>" +
+                "<div class='detail-section science-box'><h3>🔬 מה קורה פה?</h3><p>" + exp.science + "</p></div>" +
+                "<div class='detail-section safety-box'><h3>⚠️ בטיחות</h3><p>" + exp.safety + "</p></div>" +
+                "<div class='detail-section fun-box'><h3>🤩 עובדה מעניינת</h3><p>" + exp.funFact + "</p></div>" +
+                "<button class='complete-btn' onclick='completeExperiment()'>🎉 סיימתי את הניסוי!</button>";
+        }
+        
+        function getExperimentAnimation(expId) {
+            var anims = {
+                volcano: "<div class='exp-animation'><div class='anim-container volcano-anim'><div class='volcano-base'>🌋</div><div id='lavaDrops' class='lava-container'></div></div><button class='anim-btn' onclick='animVolcano()'>💥 התפרצות!</button></div>",
+                popcorn: "<div class='exp-animation'><div class='anim-container popcorn-anim'><div id='popcornKernel' class='kernel'>🌽</div></div><button class='anim-btn' onclick='animPopcorn()'>🔥 חמם!</button></div>",
+                slime: "<div class='exp-animation'><div class='anim-container slime-anim'><div id='slimeBlob' class='slime'>🟢</div></div><button class='anim-btn' onclick='animSlime()'>🖐️ משוך!</button></div>",
+                "rainbow-milk": "<div class='exp-animation'><div class='anim-container milk-anim' id='milkScene'></div><button class='anim-btn' onclick='animMilk()'>🧴 טפטף סבון!</button></div>",
+                "static": "<div class='exp-animation'><div class='anim-container static-anim'><div class='balloon'>🎈</div><div id='papers' class='papers'></div></div><button class='anim-btn' onclick='animStatic()'>⚡ שפשף!</button></div>",
+                "egg-float": "<div class='exp-animation'><div class='anim-container float-anim'><div class='glass'>🥛</div><div id='floatEgg' class='float-egg'>🥚</div></div><button class='anim-btn' onclick='animFloat()'>🧂 הוסף מלח!</button></div>",
+                "dancing-raisins": "<div class='exp-animation'><div class='anim-container raisin-anim' id='raisinScene'><div class='raisin r1'>🍇</div><div class='raisin r2'>🍇</div><div class='raisin r3'>🍇</div></div><button class='anim-btn' onclick='animRaisins()'>🫧 הוסף גז!</button></div>"
+            };
+            return anims[expId] || "";
+        }
+        
+        function animVolcano() {
+            var container = document.getElementById("lavaDrops");
+            container.innerHTML = "";
+            for (var i = 0; i < 15; i++) {
+                setTimeout(function() {
+                    var drop = document.createElement("div");
+                    drop.className = "lava-drop";
+                    drop.textContent = "🔴";
+                    drop.style.left = (30 + Math.random() * 40) + "%";
+                    drop.style.animationDuration = (1 + Math.random()) + "s";
+                    container.appendChild(drop);
+                    setTimeout(function() { drop.remove(); }, 2000);
+                }, i * 100);
+            }
+        }
+        
+        function animPopcorn() {
+            var kernel = document.getElementById("popcornKernel");
+            kernel.style.animation = "shake 0.1s infinite";
+            setTimeout(function() {
+                kernel.textContent = "🍿";
+                kernel.style.animation = "pop 0.3s ease-out";
+                kernel.style.fontSize = "5rem";
+            }, 1500);
+            setTimeout(function() {
+                kernel.textContent = "🌽";
+                kernel.style.fontSize = "3rem";
+                kernel.style.animation = "";
+            }, 3500);
+        }
+        
+        function animSlime() {
+            var slime = document.getElementById("slimeBlob");
+            slime.style.animation = "stretch 1s ease-in-out";
+            setTimeout(function() { slime.style.animation = ""; }, 1000);
+        }
+        
+        function animMilk() {
+            var scene = document.getElementById("milkScene");
+            scene.innerHTML = "";
+            var colors = ["#ff6b6b", "#ffd700", "#4CAF50", "#2196F3", "#9c27b0"];
+            for (var i = 0; i < 20; i++) {
+                var drop = document.createElement("div");
+                drop.className = "color-drop";
+                drop.style.background = colors[Math.floor(Math.random() * colors.length)];
+                drop.style.left = (10 + Math.random() * 80) + "%";
+                drop.style.top = (10 + Math.random() * 80) + "%";
+                drop.style.animationDelay = (Math.random() * 0.5) + "s";
+                scene.appendChild(drop);
+            }
+        }
+        
+        function animStatic() {
+            var papers = document.getElementById("papers");
+            papers.innerHTML = "";
+            for (var i = 0; i < 8; i++) {
+                var paper = document.createElement("div");
+                paper.className = "paper-bit";
+                paper.textContent = "📄";
+                paper.style.left = (20 + Math.random() * 60) + "%";
+                paper.style.animationDelay = (Math.random() * 0.3) + "s";
+                papers.appendChild(paper);
+            }
+        }
+        
+        function animFloat() {
+            var egg = document.getElementById("floatEgg");
+            egg.style.animation = "float-up 2s ease-out forwards";
+            setTimeout(function() { egg.style.animation = ""; egg.style.bottom = "10px"; }, 3000);
+        }
+        
+        function animRaisins() {
+            var raisins = document.querySelectorAll(".raisin");
+            raisins.forEach(function(r, i) {
+                r.style.animation = "dance " + (1 + Math.random()) + "s ease-in-out infinite";
+                r.style.animationDelay = (i * 0.3) + "s";
+            });
+            setTimeout(function() {
+                raisins.forEach(function(r) { r.style.animation = ""; });
+            }, 5000);
+        }
+
+        function backToCategories() {
+            document.getElementById("experimentsView").classList.remove("active");
+            document.getElementById("experimentDetail").classList.remove("active");
+            document.getElementById("categoriesView").style.display = "grid";
+            currentCategory = null;
+        }
+
+        function backToExperiments() {
+            document.getElementById("experimentDetail").classList.remove("active");
+            document.getElementById("experimentsView").classList.add("active");
+        }
+
+        function completeExperiment() {
+            // Create confetti overlay
+            var overlay = document.createElement("div");
+            overlay.id = "celebrationOverlay";
+            overlay.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;";
+            
+            // Create message
+            var message = document.createElement("div");
+            message.style.cssText = "background:linear-gradient(135deg,#667eea,#764ba2);padding:40px 60px;border-radius:30px;text-align:center;animation:popIn 0.5s ease-out;box-shadow:0 20px 60px rgba(0,0,0,0.3);";
+            message.innerHTML = "<div style='font-size:5rem;margin-bottom:20px;'>🏆</div><div style='font-size:2rem;color:white;font-weight:800;margin-bottom:10px;'>כל הכבוד!</div><div style='font-size:1.3rem;color:rgba(255,255,255,0.9);margin-bottom:20px;'>סיימת את הניסוי בהצלחה!</div><button onclick='closeCelebration()' style='padding:15px 40px;font-size:1.2rem;font-family:Heebo,sans-serif;font-weight:700;background:linear-gradient(135deg,#ffd700,#ffaa00);color:#333;border:none;border-radius:25px;cursor:pointer;transition:transform 0.3s;'>🎉 סגור</button>";
+            overlay.appendChild(message);
+            
+            // Create confetti container
+            var confettiContainer = document.createElement("div");
+            confettiContainer.style.cssText = "position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden;";
+            overlay.appendChild(confettiContainer);
+            
+            // Add confetti pieces
+            var confettiEmojis = ["🎉", "🎊", "✨", "⭐", "🌟", "💫", "🎈", "🎁", "🏅", "👏"];
+            var colors = ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff6b9d", "#a855f7", "#06b6d4"];
+            
+            for (var i = 0; i < 80; i++) {
+                var confetti = document.createElement("div");
+                var isEmoji = Math.random() > 0.6;
+                
+                if (isEmoji) {
+                    confetti.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
+                    confetti.style.cssText = "position:absolute;font-size:" + (1.5 + Math.random() * 1.5) + "rem;left:" + Math.random() * 100 + "%;top:-50px;animation:confettiFall " + (2 + Math.random() * 3) + "s linear forwards;animation-delay:" + (Math.random() * 2) + "s;";
+                } else {
+                    confetti.style.cssText = "position:absolute;width:" + (8 + Math.random() * 12) + "px;height:" + (8 + Math.random() * 12) + "px;background:" + colors[Math.floor(Math.random() * colors.length)] + ";left:" + Math.random() * 100 + "%;top:-50px;border-radius:" + (Math.random() > 0.5 ? "50%" : "3px") + ";animation:confettiFall " + (2 + Math.random() * 3) + "s linear forwards;animation-delay:" + (Math.random() * 2) + "s;transform:rotate(" + Math.random() * 360 + "deg);";
+                }
+                confettiContainer.appendChild(confetti);
+            }
+            
+            document.body.appendChild(overlay);
+        }
+        
+        function closeCelebration() {
+            var overlay = document.getElementById("celebrationOverlay");
+            if (overlay) {
+                overlay.style.animation = "fadeOut 0.3s ease-out forwards";
+                setTimeout(function() { overlay.remove(); }, 300);
+            }
+        }
+
+        createBubbles();
+    </script>
+</body>
+</html>
